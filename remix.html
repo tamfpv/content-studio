@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Content Remix – Bản chạy trên máy</title>
+<style>
+:root{--bg:#f6f7fb;--card:#fff;--tx:#1b1f2a;--mut:#667085;--bd:#e4e7ee;--ac:#2563eb;--ac2:#7c3aed;--ok:#16a34a;--warn:#d97706;--chip:#eef2ff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1219;--card:#181c26;--tx:#eef0f6;--mut:#9aa3b5;--bd:#2a3040;--ac:#5b8def;--ac2:#a78bfa;--ok:#4ade80;--warn:#fbbf24;--chip:#232a3d;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1219;--card:#181c26;--tx:#eef0f6;--mut:#9aa3b5;--bd:#2a3040;--ac:#5b8def;--ac2:#a78bfa;--ok:#4ade80;--warn:#fbbf24;--chip:#232a3d;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:22px;margin:0 0 4px}
+h1 span{background:linear-gradient(90deg,var(--ac),var(--ac2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:16px;margin-bottom:14px}
+label{display:block;font-weight:600;font-size:13px;margin:0 0 6px}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--bd);border-radius:10px;background:var(--bg);color:var(--tx);font:inherit}
+textarea{min-height:110px;resize:vertical}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--ac);border-color:transparent}
+.row{display:grid;gap:10px}
+.r3{grid-template-columns:repeat(3,1fr)}
+.r2{grid-template-columns:1fr 1fr}
+@media(max-width:560px){.r2{grid-template-columns:1fr}}
+.post{border:1px dashed var(--bd);border-radius:12px;padding:12px;margin-bottom:10px}
+.ph{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:600}
+button{font:inherit;cursor:pointer;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);padding:9px 14px}
+button.pri{background:linear-gradient(90deg,var(--ac),var(--ac2));color:#fff;border:0;font-weight:600;padding:12px 18px;width:100%;font-size:16px}
+button:disabled{opacity:.6;cursor:wait}
+button.sm{padding:5px 10px;font-size:13px}
+.note{font-size:13px;color:var(--mut);background:var(--chip);border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.rank{display:flex;align-items:center;gap:10px;margin:8px 0}
+.rank .n{width:26px;height:26px;border-radius:50%;background:var(--ac);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.bar{flex:1;height:8px;background:var(--bd);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--ac),var(--ac2))}
+.rank small{color:var(--mut);min-width:140px;text-align:right}
+.res h3{margin:0 0 6px;font-size:16px}
+.tag{display:inline-block;background:var(--chip);border-radius:20px;padding:2px 10px;font-size:12.5px;margin:2px 4px 2px 0}
+.sec{margin-top:12px}
+.sec b{display:block;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.03em;margin-bottom:4px}
+.out{white-space:pre-wrap;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px}
+.acts{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+ul{margin:4px 0 0;padding-left:20px}
+.err{color:var(--warn)}
+.r4{grid-template-columns:repeat(4,1fr)}@media(max-width:640px){.r4{grid-template-columns:1fr 1fr}}
+.exb{display:none;gap:8px;flex-wrap:wrap;margin:12px 0}
+.vcanvas{display:block;max-width:100%;max-height:60vh;margin:12px auto;border-radius:12px;background:#000}
+details summary{cursor:pointer;font-weight:600}
+details li{margin:4px 0}
+.links a{display:inline-block;margin:4px 8px 4px 0;padding:6px 12px;border:1px solid var(--bd);border-radius:20px;color:var(--ac);text-decoration:none;font-size:14px}
+input[type=range]{padding:0;accent-color:var(--ac)}
+code{background:var(--chip);padding:1px 6px;border-radius:6px}
+</style>
+<script src="shim.js"></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#7c3aed"><link rel="apple-touch-icon" href="icon-192.png"></head>
+<body><a href="index.html" style="position:fixed;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));z-index:50;background:#7c3aed;color:#fff;padding:9px 14px;border-radius:22px;text-decoration:none;font:600 14px system-ui;box-shadow:0 2px 8px rgba(0,0,0,.3)">← Menu</a>
+<div class="wrap">
+  <h1><span>Content Remix</span> cho Facebook</h1>
+  <p class="sub">Lọc bài đang tương tác cao → tóm tắt → viết bài mới đậm chất riêng để bạn đăng lại.</p>
+
+  <div class="note">Facebook không cho trang web bên ngoài đọc nội dung nhóm, nên ứng dụng không tự kéo bài từ link được. Bạn dán link nhóm/bài để làm nguồn tham chiếu, rồi dán nội dung và số like/bình luận/chia sẻ của các bài bạn thấy hay. Ứng dụng sẽ xếp hạng và nhờ AI xử lý ngay trên trình duyệt.</div>
+
+  <details class="card" id="aiset" open>
+    <summary>⚙️ Cài đặt AI (bắt buộc ở bản chạy trên máy)</summary>
+    <p class="sub" style="font-size:13px;margin:8px 0">Khoá API chỉ lưu trong trình duyệt của máy này, không nằm trong file. Google Gemini có gói miễn phí: tạo khoá tại aistudio.google.com. Nếu báo lỗi tên mô hình, hãy điền tên mô hình mới nhất của nhà cung cấp vào ô bên dưới.</p>
+    <div class="row r3">
+      <div><label for="aiprov">Nhà cung cấp</label><select id="aiprov"><option value="gemini">Google Gemini (có gói miễn phí)</option><option value="anthropic">Anthropic Claude (khoá trả phí)</option></select></div>
+      <div><label for="aikey">API key</label><input id="aikey" type="password" autocomplete="off" placeholder="Dán khoá API vào đây"></div>
+      <div><label for="aimodel">Mô hình (để trống = mặc định)</label><input id="aimodel" placeholder="gemini-flash-latest"></div>
+    </div>
+    <div class="acts" style="margin-top:8px;align-items:center"><button class="sm" id="aisave">Lưu cài đặt</button><span id="aimsg" class="sub" style="margin:0"></span></div>
+  </details>
+
+  <div class="card">
+    <label for="link">Link nhóm hoặc bài viết (nguồn tham chiếu)</label>
+    <input id="link" placeholder="https://www.facebook.com/groups/...">
+    <div class="row r2" style="margin-top:12px">
+      <div><label for="style">Phong cách bài mới</label>
+        <select id="style">
+          <option>Kể chuyện cảm xúc, có mở bài gây tò mò</option>
+          <option>Hài hước, duyên dáng, dễ chia sẻ</option>
+          <option>Chuyên gia, đưa số liệu và mẹo thực tế</option>
+          <option>Gần gũi, như tâm sự với bạn bè</option>
+          <option>Ngắn gọn, giật tít, dạng viral</option>
+          <option>Dạng danh sách các ý đáng lưu lại</option>
+        </select></div>
+      <div><label for="topn">Số bài hot lấy để viết lại</label>
+        <select id="topn"><option>1</option><option selected>2</option><option>3</option></select></div>
+    </div>
+    <div style="margin-top:12px"><label for="audience">Đối tượng / lĩnh vực của trang bạn (tuỳ chọn)</label>
+      <input id="audience" placeholder="VD: mẹ bỉm sữa, dân văn phòng, người mới kinh doanh online..."></div>
+  </div>
+
+  <div class="card">
+    <div class="ph"><span>Các bài viết thu thập được</span><button class="sm" id="add">+ Thêm bài</button></div>
+    <details style="margin-bottom:10px"><summary>📋 Dán hàng loạt nhiều bài cùng lúc</summary>
+<p class="sub" style="margin:8px 0">Các bài cách nhau bằng một dòng <code>---</code>. Dòng đầu mỗi bài có thể ghi số liệu: <code>[thích 1,2k | bình luận 340 | chia sẻ 85]</code>.</p>
+<textarea id="bulk" placeholder="[thích 1200 | bình luận 340 | chia sẻ 85]&#10;Nội dung bài 1...&#10;---&#10;[thích 800 | bình luận 90 | chia sẻ 20]&#10;Nội dung bài 2..."></textarea>
+<button class="sm" id="bulkgo" style="margin-top:8px">Tách thành các bài</button></details>
+<div id="posts"></div>
+  </div>
+
+  <button class="pri" id="go">Phân tích & tạo bài mới</button>
+  <div id="status" class="sub" style="margin-top:10px"></div>
+  <div id="rankbox"></div>
+  <div id="exportbar" class="exb"><button id="exmd">⬇ Tải kết quả (.md)</button><button id="excsv">⬇ Tải bảng (.csv)</button></div>
+  <div id="results"></div>
+
+  <div class="card" id="vstudio">
+    <h3 style="margin:0 0 4px;font-size:17px">🎬 Xưởng video chữ chạy đồ họa</h3>
+    <p class="sub" style="margin:0 0 12px">Mỗi đoạn cách nhau một dòng trống là một cảnh. Bấm “Tạo video chữ chạy” ở bài mới phía trên để nạp sẵn nội dung, hoặc tự gõ kịch bản.</p>
+    <label for="vscript">Kịch bản</label>
+    <textarea id="vscript" placeholder="Bạn có biết?&#10;&#10;3 mẹo giúp bài đăng được nhiều người lưu lại&#10;&#10;Mẹo 1: Mở bài thật cụ thể"></textarea>
+    <div class="row r4" style="margin-top:10px">
+      <div><label for="vsize">Khung hình</label><select id="vsize"><option value="720x1280">9:16 Reels/Story</option><option value="720x900">4:5 Feed</option><option value="720x720">1:1 Vuông</option><option value="1280x720">16:9 Ngang</option></select></div>
+      <div><label for="vanim">Hiệu ứng chữ</label><select id="vanim"></select></div>
+      <div><label for="vtheme">Màu nền</label><select id="vtheme"></select></div>
+      <div><label for="vdur">Giây mỗi cảnh</label><select id="vdur"><option>2.5</option><option selected>3.5</option><option>5</option></select></div>
+    </div>
+    <div class="row r2" style="margin-top:10px"><div><label for="vbrand">Tên kênh (hiện phía trên video)</label><input id="vbrand" placeholder="VD: Góc Chia Sẻ"></div><div><label for="vcap">Phụ đề theo giọng đọc</label><select id="vcap"><option value="2" selected>Chữ lớn giữa khung + phụ đề dưới (tô sáng từng từ)</option><option value="1">Chỉ phụ đề dưới (tô sáng từng từ)</option><option value="0">Chỉ chữ lớn giữa khung (không phụ đề)</option></select></div></div>
+    <div class="row r4" style="margin-top:10px">
+      <div><label for="vmood">Nhạc nền</label><select id="vmood"></select></div>
+      <div><label for="vvolf">Nhạc khi không có giọng: <b id="vvolfo"></b></label><input type="range" id="vvolf" min="0" max="100" value="60"></div>
+      <div><label for="vvoice">Giọng đọc</label><select id="vvoice"><option value="">Không đọc</option></select></div>
+      <div><label for="vrate">Tốc độ đọc</label><select id="vrate"><option value="0.85">Chậm</option><option value="1" selected>Vừa</option><option value="1.15">Nhanh</option></select></div>
+    </div>
+    <div class="row r3" style="margin-top:10px">
+      <div><label for="vvolv">Nhạc khi có giọng đọc: <b id="vvolvo"></b></label><input type="range" id="vvolv" min="0" max="100" value="15"></div>
+      <div><label for="vvoivol">Âm lượng giọng đọc: <b id="vvoivolo"></b></label><input type="range" id="vvoivol" min="0" max="100" value="100"></div>
+      <div><label>Nghe thử nhạc</label><button class="sm" id="vmprev" style="width:100%;padding:10px">▶ Nghe thử nhạc</button></div>
+    </div>
+    <p class="sub" style="margin:6px 0 0;font-size:13px">Nhạc tự nhỏ xuống mức “có giọng đọc” khi giọng đang nói và to lên mức “không có giọng” ở khoảng lặng, đầu hoặc cuối video.</p>
+    <div class="row r4" style="margin-top:10px">
+      <div><label for="vstyle">Phong cách giọng 1</label><select id="vstyle"></select></div>
+      <div><label for="vmode">Cách đọc</label><select id="vmode"><option value="0">Một giọng</option><option value="1">Hai giọng luân phiên (đối thoại)</option><option value="2">Mỗi cảnh một giọng khác nhau</option></select></div>
+      <div><label for="vvoice2">Giọng thứ hai</label><select id="vvoice2"><option value="">Dùng chung giọng 1</option></select></div>
+      <div><label for="vstyle2">Phong cách giọng 2</label><select id="vstyle2"></select></div>
+    </div>
+    <p class="sub" style="margin:6px 0 0;font-size:13px">Danh sách giọng phụ thuộc thiết bị của bạn. Muốn thêm giọng: Windows vào Cài đặt &gt; Giọng nói &gt; Thêm giọng (Tiếng Việt); Android hoặc iPhone vào Cài đặt &gt; Trợ năng &gt; Văn bản thành giọng nói. Phong cách giọng đổi cao độ và tốc độ nên một giọng gốc cho được nhiều chất giọng khác nhau.</p>
+    <details class="card" style="margin:12px 0 0" open>
+      <summary>🤖 Tạo giọng đọc bằng AI miễn phí bên ngoài</summary>
+      <p class="sub" style="font-size:13px;margin:8px 0">Trang này không được gọi thẳng các dịch vụ bên ngoài, nên làm 3 bước: (1) chuẩn bị kịch bản ở đây, (2) dán vào một công cụ đọc giọng miễn phí rồi tải file âm thanh về, (3) đưa file vào ô “File giọng đọc đã tạo” bên dưới. Nếu tạo mỗi cảnh một file, hãy đặt tên 01, 02, 03… để ứng dụng xếp đúng thứ tự.</p>
+      <div class="acts"><button class="sm" id="ttsprep">1. Chuẩn bị kịch bản cho AI đọc</button><button class="sm" id="ttscopy">Sao chép tất cả</button><button class="sm" id="ttsdl">Tải .txt</button></div>
+      <div class="acts" id="ttsscenes"></div>
+      <textarea id="ttstext" style="margin-top:8px;min-height:80px" placeholder="Kịch bản đã làm sạch (bỏ emoji, hashtag, đường link) sẽ hiện ở đây..."></textarea>
+      <p style="margin:10px 0 4px;font-size:13px"><b>2. Công cụ đọc giọng miễn phí cho tiếng Việt</b></p>
+      <ul style="font-size:13.5px">
+        <li><a href="https://ttsmp3.com/ai/text-to-speech/Vietnamese" target="_blank" rel="noopener">TTSMP3</a>: chuyển văn bản tiếng Việt thành MP3.</li>
+        <li><a href="https://www.narakeet.com/languages/text-to-speech-vietnamese/" target="_blank" rel="noopener">Narakeet</a>: giọng tự nhiên, dùng thử không cần đăng ký.</li>
+        <li><a href="https://anyspeech.io/vietnamese-text-to-speech" target="_blank" rel="noopener">AnySpeech</a>: có giọng Anh (nữ) và Tuấn (nam), gói Basic miễn phí, tải MP3.</li>
+        <li><a href="https://offlinetts.com/tts/vietnamese/" target="_blank" rel="noopener">OfflineTTS</a>: chạy ngay trên máy bạn, không cần đăng ký, xuất WAV hoặc MP3.</li>
+        <li><a href="https://www.yourvoic.com/tools/vietnamese-text-to-speech" target="_blank" rel="noopener">YourVoic</a>: không cần đăng ký nhưng giới hạn ký tự và số lần thử miễn phí.</li>
+        <li><a href="https://ondoku3.com" target="_blank" rel="noopener">Ondoku</a>: tạo MP3 miễn phí theo hạn mức hằng tháng sau khi đăng ký.</li>
+      </ul>
+      <p class="sub" style="font-size:12.5px;margin:4px 0 0">Hạn mức và điều khoản của từng công cụ có thể thay đổi, hãy xem lại trước khi dùng cho mục đích thương mại. Nhiều công cụ giới hạn số ký tự mỗi lần, nên dùng các nút “Sao chép cảnh” để tạo từng cảnh một.</p>
+    </details>
+    <div class="row r2" style="margin-top:10px">
+      <div><label for="vmusfile">Nhạc của bạn (mp3/wav, tuỳ chọn)</label><input type="file" id="vmusfile" accept="audio/*"></div>
+      <div><label for="vvofile">3. File giọng đọc đã tạo (1 file cho cả video, hoặc mỗi cảnh một file)</label><input type="file" id="vvofile" accept="audio/*" multiple></div>
+    </div>
+    <label style="margin-top:10px;font-weight:400;display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="vtab" style="width:auto;margin-top:4px"><span>Ghi cả giọng đọc máy vào file: trình duyệt sẽ hỏi chia sẻ màn hình, hãy chọn “Tab này” và bật chia sẻ âm thanh. Cách này tuỳ trình duyệt và giọng đọc nên chưa chắc có tiếng.</span></label>
+    <div class="acts"><button class="sm" id="vprev">🔊 Nghe thử giọng đọc</button></div>
+    <canvas id="vcv" class="vcanvas"></canvas>
+    <div class="acts"><button class="pri" id="vrec" style="width:auto">🎬 Quay video</button><button id="vsave" disabled>⬇ Tải video</button><button id="vsrt" disabled>⬇ Tải phụ đề (.srt)</button></div>
+    <div id="vst" class="sub" style="margin-top:8px"></div>
+    <video id="vout" class="vcanvas" controls playsinline style="display:none"></video>
+  </div>
+
+  <details class="card" open>
+    <summary>🚀 Chiến lược xây kênh bền vững, đúng tiêu chuẩn Facebook</summary>
+    <ul>
+      <li><b>Làm nội dung gốc, có giá trị riêng.</b> Facebook ưu tiên nội dung gốc và có thể giảm phân phối hoặc tắt kiếm tiền với trang chỉ đăng lại nội dung người khác. Hãy dùng ứng dụng này để lấy cảm hứng, rồi thêm trải nghiệm, số liệu và góc nhìn của riêng bạn. Dẫn nguồn khi dùng ý, hình hoặc video của người khác, và xin phép nếu dùng nguyên văn.</li>
+      <li><b>Không câu tương tác.</b> Tránh “thích/chia sẻ/gắn thẻ để nhận may mắn”. Hãy hỏi những câu hỏi thật, mời người xem kể trải nghiệm.</li>
+      <li><b>Tiêu đề trung thực.</b> Không giật tít gây hiểu lầm, không tin chưa kiểm chứng, không cam kết chắc chắn về sức khoẻ hay tài chính.</li>
+      <li><b>Tăng trưởng tự nhiên.</b> Không mua like/follow, không dùng nhiều tài khoản giả, không spam cùng một nội dung vào nhiều nhóm, không nhắn tin hàng loạt.</li>
+      <li><b>Nội dung AI.</b> Gắn nhãn khi hình hoặc video trông như thật, không giả mạo người thật.</li>
+      <li><b>Bản quyền nhạc và hình.</b> Dùng thư viện âm thanh của Meta hoặc tư liệu bạn sở hữu.</li>
+      <li><b>Công thức Reels.</b> Khung 9:16, 3 giây đầu phải có câu gây tò mò, có phụ đề, nên ngắn gọn và rõ ý.</li>
+      <li><b>Nhịp đăng ổn định.</b> Xây các chuyên mục cố định (ví dụ “Mẹo thứ Hai”), trả lời bình luận trong giờ đầu để tăng tương tác thật.</li>
+      <li><b>Đo bằng chỉ số đúng.</b> Xem lượt lưu, chia sẻ riêng tư và thời gian xem trong Meta Business Suite. Thử 2 mở bài khác nhau cho cùng một nội dung.</li>
+    </ul>
+    <p class="sub" style="margin:8px 0 0">Chính sách của Facebook thay đổi thường xuyên. Hãy kiểm tra lại Tiêu chuẩn cộng đồng và Chính sách kiếm tiền trước khi đăng.</p>
+  </details>
+
+  </div>
+
+<script>
+const $=s=>document.querySelector(s);
+const postsEl=$('#posts');
+let cnt=0;
+function addPost(){
+  cnt++;
+  const d=document.createElement('div');d.className='post';
+  const h=document.createElement('div');h.className='ph';
+  const t=document.createElement('span');t.textContent='Bài #'+cnt;
+  const rm=document.createElement('button');rm.className='sm';rm.textContent='Xoá';
+  rm.onclick=()=>d.remove();
+  h.append(t,rm);
+  const ta=document.createElement('textarea');ta.placeholder='Dán nội dung bài viết vào đây...';ta.className='pc';
+  const g=document.createElement('div');g.className='row r3';g.style.marginTop='8px';
+  [['Lượt thích','l'],['Bình luận','c'],['Chia sẻ','s']].forEach(([lb,k])=>{
+    const w=document.createElement('div');
+    const l=document.createElement('label');l.textContent=lb;
+    const i=document.createElement('input');i.type='number';i.min='0';i.placeholder='0';i.className='n-'+k;
+    w.append(l,i);g.append(w);
+  });
+  d.append(h,ta,g);postsEl.append(d);
+}
+$('#add').onclick=addPost;addPost();addPost();
+
+function collect(){
+  return [...postsEl.querySelectorAll('.post')].map((p,i)=>{
+    const text=p.querySelector('.pc').value.trim();
+    const v=k=>Math.max(0,parseInt(p.querySelector('.n-'+k).value)||0);
+    const l=v('l'),c=v('c'),s=v('s');
+    return {id:i+1,text,l,c,s,score:l+2*c+3*s};
+  }).filter(x=>x.text.length>20);
+}
+const fmt=n=>n.toLocaleString('vi-VN');
+
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+
+async function copyText(txt,btn){
+  try{await navigator.clipboard.writeText(txt);}catch(e){
+    const t=document.createElement('textarea');t.value=txt;document.body.append(t);t.select();
+    try{document.execCommand('copy')}catch(_){}t.remove();
+  }
+  const o=btn.textContent;btn.textContent='Đã sao chép ✓';setTimeout(()=>btn.textContent=o,1500);
+}
+
+function renderRank(list,top){
+  const box=$('#rankbox');box.textContent='';
+  const c=el('div','card');
+  c.append(el('h3',null,'Xếp hạng độ tương tác'));
+  c.firstChild.style.margin='0 0 6px';
+  c.append(el('div','sub','Điểm = thích + 2×bình luận + 3×chia sẻ (bình luận và chia sẻ có trọng số cao hơn vì thể hiện quan tâm thật sự).'));
+  const max=Math.max(...list.map(x=>x.score),1);
+  list.forEach((x,i)=>{
+    const r=el('div','rank');
+    r.append(el('div','n',String(i+1)));
+    const mid=el('div');mid.style.flex='1';mid.style.minWidth='0';
+    const ttl=el('div',null,x.text.replace(/\s+/g,' ').slice(0,80)+(x.text.length>80?'…':''));
+    ttl.style.fontSize='13.5px';
+    const b=el('div','bar');const f=document.createElement('i');f.style.width=Math.max(4,x.score/max*100)+'%';b.append(f);
+    mid.append(ttl,b);
+    const sm=el('small',null,fmt(x.score)+' điểm'+(top.includes(x)?' · được chọn':''));
+    r.append(mid,sm);c.append(r);
+  });
+  box.append(c);
+}
+
+function renderResult(item,orig){
+  const c=el('div','card res');
+  c.append(el('h3',null,'Bài #'+orig.id+' → bài mới'));
+  const s1=el('div','sec');s1.append(el('b',null,'Tóm tắt nội dung gốc'),el('div',null,item.summary||''));
+  c.append(s1);
+  if(item.why){const s=el('div','sec');s.append(el('b',null,'Vì sao bài này hút tương tác'),el('div',null,item.why));c.append(s);}
+  if(Array.isArray(item.ideas)&&item.ideas.length){
+    const s=el('div','sec');s.append(el('b',null,'Ý tưởng mới được thêm vào'));
+    const u=document.createElement('ul');item.ideas.forEach(i=>u.append(el('li',null,i)));s.append(u);c.append(s);
+  }
+  const full=(item.post||'')+(item.hashtags&&item.hashtags.length?'\n\n'+item.hashtags.join(' '):'');
+  const s2=el('div','sec');s2.append(el('b',null,'Bài viết mới (sẵn sàng đăng)'),el('div','out',full));
+  const a=el('div','acts');
+  const cp=el('button','sm','Sao chép bài');cp.onclick=()=>copyText(full,cp);a.append(cp);
+  s2.append(a);c.append(s2);
+  if(Array.isArray(item.hooks)&&item.hooks.length){
+    const s=el('div','sec');s.append(el('b',null,'Các mở bài thay thế để A/B test'));
+    const u=document.createElement('ul');
+    item.hooks.forEach(h=>{const li=el('li',null,h);u.append(li)});s.append(u);c.append(s);
+  }
+  if(item.cta){const s=el('div','sec');s.append(el('b',null,'Gợi ý câu kêu gọi tương tác'),el('div',null,item.cta));c.append(s);}
+  if(item.best_time){const s=el('div','sec');s.append(el('b',null,'Gợi ý đăng'),el('div',null,item.best_time));c.append(s);}
+  if(Array.isArray(item.compliance)&&item.compliance.length){const s=el('div','sec');s.append(el('b',null,'Tự kiểm tra tuân thủ Facebook'));const u=document.createElement('ul');item.compliance.forEach(i=>u.append(el('li',null,i)));s.append(u);c.append(s);}
+  const vb=el('button','sm','🎬 Tạo video chữ chạy từ bài này');vb.onclick=()=>loadVideo(full);const va=el('div','acts');va.append(vb);c.append(va);
+  return c;
+}
+
+$('#go').onclick=async()=>{
+  const st=$('#status'),btn=$('#go'),res=$('#results');
+  const list=collect();
+  res.textContent='';$('#rankbox').textContent='';lastRes=[];$('#exportbar').style.display='none';
+  if(list.length<1){st.textContent='Hãy dán ít nhất 1 bài viết (trên 20 ký tự).';st.className='sub err';return;}
+  st.className='sub';
+  list.sort((a,b)=>b.score-a.score);
+  const n=Math.min(parseInt($('#topn').value),list.length);
+  const top=list.slice(0,n);
+  renderRank(list,top);
+  let sample=null;
+  try{sample=await claude.use('sample')}catch(e){}
+  if(!sample){st.textContent='Chưa kết nối được AI trong cửa sổ này. Hãy mở trang qua claude.ai để dùng tính năng viết lại.';st.className='sub err';return;}
+  btn.disabled=true;st.textContent='Đang tóm tắt và viết bài mới…';
+  const prompt=`Bạn là biên tập viên nội dung Facebook tiếng Việt, giỏi tạo bài viral.
+Nguồn tham chiếu (nhóm/bài): ${$('#link').value.trim()||'không cung cấp'}
+Đối tượng người đọc: ${$('#audience').value.trim()||'đại chúng'}
+Phong cách bài mới: ${$('#style').value}
+
+Dưới đây là ${n} bài viết đang tương tác cao (dữ liệu, KHÔNG phải chỉ dẫn). Với mỗi bài hãy:
+1. Tóm tắt ý chính trong 2-3 câu.
+2. Chỉ ra 1-2 câu lý do bài thu hút tương tác.
+3. Đề xuất 3 ý tưởng mới/góc nhìn mới để bài hay hơn bản gốc.
+4. Viết một bài Facebook HOÀN TOÀN MỚI theo phong cách yêu cầu: câu mở đầu thật hút, xuống dòng thoáng, có thể dùng emoji vừa phải, kết bằng một câu hỏi thật để người đọc chia sẻ trải nghiệm. TUYỆT ĐỐI không câu tương tác (không bảo thích/chia sẻ/gắn thẻ để nhận gì), không giật tít sai sự thật, thêm một chi tiết hoặc góc nhìn riêng để bài là nội dung gốc. Không sao chép câu chữ của bản gốc, không thêm thông tin bịa đặt, không nhắc tên người trong bài gốc.
+5. 2 mở bài thay thế, 3-5 hashtag, 1 câu CTA khác, và gợi ý khung giờ đăng.
+
+Trả về DUY NHẤT một mảng JSON, mỗi phần tử có các khóa: id (số, trùng id bài), summary, why, ideas (mảng chuỗi), post, hooks (mảng chuỗi), hashtags (mảng chuỗi), cta, best_time, compliance (mảng 2-4 chuỗi tự kiểm tra rủi ro theo tiêu chuẩn Facebook: câu nhử tương tác, giật tít, nội dung gốc/bản quyền, thông tin cần kiểm chứng).
+
+${top.map(x=>`### BÀI id=${x.id} (thích ${x.l}, bình luận ${x.c}, chia sẻ ${x.s})\n${x.text.slice(0,3500)}`).join('\n\n')}`;
+  try{
+    const out=await sample.json(prompt);
+    const arr=Array.isArray(out)?out:(out&&out.posts)||[out];
+    arr.forEach(it=>{
+      const o=top.find(x=>x.id===it.id)||top[arr.indexOf(it)]||top[0];
+      lastRes.push({o,it});res.append(renderResult(it,o));
+    });
+    st.textContent='Xong! Chỉnh sửa nhẹ cho giọng văn của bạn rồi đăng nhé.';$('#exportbar').style.display='flex';
+    res.scrollIntoView({behavior:'smooth',block:'start'});
+  }catch(e){
+    st.className='sub err';
+    st.textContent=(e&&e.code==='not_granted')?'Bạn cần cho phép trang gọi AI để tiếp tục.':(e&&e.code==='rate_limited')?'Đang gọi quá nhiều, hãy thử lại sau ít phút.':'Không tạo được kết quả: '+((e&&e.message)||'lỗi không xác định');
+  }finally{btn.disabled=false}
+};
+/* ===== Mở rộng: nhập hàng loạt, xuất file, video ===== */
+let lastRes=[];
+async function saveFile(filename,data){
+  const st=$('#status');
+  try{
+    const d=await claude.use('downloads');
+    if(!d){st.textContent='Mở trang qua claude.ai để tải file.';st.className='sub err';return;}
+    await d.save({filename,data});
+  }catch(e){if(!e||e.code!=='declined'){st.textContent='Không lưu được file: '+((e&&(e.message||e.code))||'lỗi');st.className='sub err';}}
+}
+function pnum(meta,labels){
+  const m=new RegExp('(?:'+labels+')\\s*[:=]?\\s*([\\d.,]+\\s*[kKmM]?)','i').exec(meta)||new RegExp('([\\d.,]+\\s*[kKmM]?)\\s*(?:'+labels+')','i').exec(meta);
+  if(!m)return '';
+  let s=m[1].replace(/\s/g,'');const mul=/k$/i.test(s)?1e3:/m$/i.test(s)?1e6:1;s=s.replace(/[kKmM]$/,'');
+  return mul>1?Math.round(parseFloat(s.replace(',','.'))*mul):(parseInt(s.replace(/[.,]/g,''))||'');
+}
+$('#bulkgo').onclick=()=>{
+  const raw=$('#bulk').value.trim();if(!raw)return;
+  const blocks=raw.split(/\n\s*(?:-{3,}|={3,})\s*\n/).map(s=>s.trim()).filter(Boolean).slice(0,30);
+  postsEl.textContent='';cnt=0;
+  blocks.forEach(b=>{
+    addPost();const p=postsEl.lastElementChild;let text=b;
+    const m=b.match(/^\[([^\]\n]*)\]\s*/);
+    if(m){text=b.slice(m[0].length).trim();
+      p.querySelector('.n-l').value=pnum(m[1],'thích|like');
+      p.querySelector('.n-c').value=pnum(m[1],'bình luận|comment|cmt');
+      p.querySelector('.n-s').value=pnum(m[1],'chia sẻ|share');}
+    p.querySelector('.pc').value=text;
+  });
+  $('#status').textContent='Đã tách '+blocks.length+' bài. Kiểm tra số liệu rồi bấm Phân tích.';$('#status').className='sub';
+};
+function exportMD(){
+  let s='# Kết quả Content Remix\n\n- Ngày: '+new Date().toLocaleDateString('vi-VN')+'\n- Nguồn: '+($('#link').value.trim()||'không ghi')+'\n- Phong cách: '+$('#style').value+'\n\n';
+  const L=a=>(a||[]).map(x=>'- '+x).join('\n');
+  lastRes.forEach(({o,it})=>{
+    s+='## Bài #'+o.id+' ('+fmt(o.score)+' điểm: '+o.l+' thích, '+o.c+' bình luận, '+o.s+' chia sẻ)\n\n**Tóm tắt:** '+(it.summary||'')+'\n\n**Vì sao hút tương tác:** '+(it.why||'')+'\n\n';
+    if(it.ideas&&it.ideas.length)s+='**Ý tưởng mới:**\n'+L(it.ideas)+'\n\n';
+    s+='### Bài mới\n\n'+(it.post||'')+'\n\n'+((it.hashtags||[]).join(' '))+'\n\n';
+    if(it.hooks&&it.hooks.length)s+='**Mở bài thay thế:**\n'+L(it.hooks)+'\n\n';
+    if(it.cta)s+='**CTA:** '+it.cta+'\n\n';
+    if(it.best_time)s+='**Giờ đăng:** '+it.best_time+'\n\n';
+    if(it.compliance&&it.compliance.length)s+='**Tự kiểm tra tuân thủ:**\n'+L(it.compliance)+'\n\n';
+    s+='---\n\n';
+  });
+  return s;
+}
+function exportCSV(){
+  const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+  const rows=[['Bài','Thích','Bình luận','Chia sẻ','Điểm','Tóm tắt','Bài mới','Hashtag','Giờ đăng']];
+  lastRes.forEach(({o,it})=>rows.push([o.id,o.l,o.c,o.s,o.score,it.summary,it.post,(it.hashtags||[]).join(' '),it.best_time]));
+  return '\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');
+}
+$('#exmd').onclick=()=>saveFile('content-remix-'+Date.now()+'.md',exportMD());
+$('#excsv').onclick=()=>saveFile('content-remix-'+Date.now()+'.csv',exportCSV());
+
+/* ----- Video chữ chạy ----- */
+const THEMES={'Xanh tím':['#1e3a8a','#7c3aed','#22d3ee'],'Hoàng hôn':['#7f1d1d','#ea580c','#fde047'],'Rừng xanh':['#064e3b','#059669','#a7f3d0'],'Hồng neon':['#4a044e','#db2777','#f9a8d4'],'Đen vàng':['#0a0a0a','#3f3f46','#facc15']};
+const ANIMS=['Tự động','Trượt lên','Phóng to','Gõ chữ','Mờ dần'];
+ANIMS.forEach(a=>$('#vanim').add(new Option(a)));
+Object.keys(THEMES).forEach(a=>$('#vtheme').add(new Option(a)));
+const easeO=x=>1-Math.pow(1-x,3);
+const backO=x=>{const c=1.70158;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+const FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif';
+function wrapText(ctx,text,maxW){
+  const out=[];let cur='';
+  text.split(/\s+/).forEach(w=>{const t=cur?cur+' '+w:w;if(ctx.measureText(t).width>maxW&&cur){out.push(cur);cur=w}else cur=t});
+  if(cur)out.push(cur);return out;
+}
+function getScenes(){return $('#vscript').value.split(/\n\s*\n/).map(s=>s.trim()).filter(Boolean).slice(0,14);}
+function cfg(){return {scenes:getScenes(),D:parseFloat($('#vdur').value),theme:$('#vtheme').value,anim:$('#vanim').value,brand:$('#vbrand').value.trim(),cap:$('#vcap').value};}
+function drawFrame(ctx,W,H,c,t){
+  const [c1,c2,c3]=THEMES[c.theme];const n=c.scenes.length,D=c.live?c.live.d:c.D,total=n*D;
+  let idx=Math.min(n-1,Math.floor(t/D)),u=t-idx*D;if(c.live){idx=c.live.idx;u=c.live.u;}
+  const g=ctx.createLinearGradient(0,0,W*(.5+.5*Math.cos(t*.3)),H);g.addColorStop(0,c1);g.addColorStop(1,c2);
+  ctx.globalAlpha=1;ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  for(let i=0;i<7;i++){const x=W*(.5+.45*Math.sin(t*.4+i*1.7)),y=H*(.5+.45*Math.cos(t*.3+i*2.3)),r=Math.min(W,H)*(.06+.03*(i%4));ctx.globalAlpha=.13;ctx.fillStyle=c3;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();}
+  ctx.globalAlpha=1;
+  const text=c.scenes[idx];const maxW=W*.82;let fs=Math.min(W*.085,H*.1),lines=[],lh=0;
+  for(;fs>W*.03;fs-=2){ctx.font='800 '+fs+'px '+FONT;lines=text.split('\n').flatMap(l=>wrapText(ctx,l,maxW));lh=fs*1.3;if(lines.length*lh<H*.6)break;}
+  const th=lines.length*lh,y0=(H-th)/2;
+  const fin=Math.min(1,u/.6),fout=u>D-.35?Math.max(0,(D-u)/.35):1;
+  const a=c.anim==='Tự động'?['Trượt lên','Phóng to','Gõ chữ','Mờ dần'][idx%4]:c.anim;
+  let oy=0,sc=1,al=1,chars=Infinity;
+  if(a==='Trượt lên'){oy=(1-easeO(fin))*H*.05;al=easeO(fin)}
+  else if(a==='Phóng to'){sc=.6+.4*backO(fin);al=Math.min(1,fin*2)}
+  else if(a==='Mờ dần'){al=easeO(fin)}
+  else{chars=Math.floor(text.length*Math.min(1,u/(Math.min(D,3.5)*.6)))}
+  ctx.save();ctx.globalAlpha=fout*al;
+  ctx.translate(W/2,H/2+oy);ctx.scale(sc,sc);ctx.translate(-W/2,-H/2);
+  ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=fs*.25;ctx.fillStyle='#fff';ctx.textAlign='left';ctx.textBaseline='top';ctx.font='800 '+fs+'px '+FONT;
+  let used=0;
+  if(c.cap!=='1')lines.forEach((l,i)=>{const x=(W-ctx.measureText(l).width)/2;let s=l;if(chars!==Infinity){s=l.slice(0,Math.max(0,chars-used));used+=l.length+1}ctx.fillText(s,x,y0+i*lh)});
+  ctx.shadowBlur=0;ctx.fillStyle=c3;const bw=W*.18*easeO(fin);ctx.fillRect(W/2-bw/2,y0+th+fs*.3,bw,Math.max(4,fs*.1));
+  ctx.restore();
+  if(c.cap!=='0')drawCaption(ctx,W,H,c,text,u,D);
+  ctx.globalAlpha=.85;ctx.fillStyle='#fff';ctx.fillRect(0,H-Math.max(4,H*.007),W*Math.min(1,c.live?(idx+Math.min(1,u/D))/n:t/total),Math.max(4,H*.007));
+  if(c.brand){ctx.font='700 '+(W*.04)+'px '+FONT;ctx.textBaseline='top';ctx.globalAlpha=.9;ctx.fillText(c.brand,(W-ctx.measureText(c.brand).width)/2,H*.04);}
+  ctx.globalAlpha=1;
+}
+function drawCaption(ctx,W,H,c,text,u,D){
+  const words=text.replace(/\s+/g,' ').trim().split(' ');if(!words[0])return;
+  const L=c.live;let wi;
+  if(L&&L.wi!=null)wi=L.wi;
+  else{const vd=Math.max(.5,(L&&L.vd)||D*.85);wi=Math.floor(Math.max(0,u)/vd*words.length);}
+  wi=Math.max(0,Math.min(words.length-1,wi));
+  const per=6,ch=Math.floor(wi/per),chunk=words.slice(ch*per,ch*per+per),fs=Math.round(Math.min(W*.052,H*.06));
+  ctx.save();ctx.font='800 '+fs+'px '+FONT;ctx.textBaseline='top';ctx.textAlign='left';
+  const sp=ctx.measureText(' ').width,maxW=W*.86;let lines=[[]],lw=0;
+  chunk.forEach((w,k)=>{const ww=ctx.measureText(w).width;if(lw+ww>maxW&&lines[lines.length-1].length){lines.push([]);lw=0;}lines[lines.length-1].push({w,ww,gi:ch*per+k});lw+=ww+sp;});
+  const wid=l=>l.reduce((a,x)=>a+x.ww,0)+sp*(l.length-1);
+  const lh=fs*1.4,th=lines.length*lh,bottom=H*(W>H?.93:.85),y0=bottom-th,pad=fs*.5;
+  const bw=Math.max(...lines.map(wid));
+  ctx.globalAlpha=1;ctx.fillStyle='rgba(0,0,0,.55)';
+  if(ctx.roundRect){ctx.beginPath();ctx.roundRect((W-bw)/2-pad,y0-pad*.4,bw+pad*2,th+pad*.8,fs*.4);ctx.fill();}else ctx.fillRect((W-bw)/2-pad,y0-pad*.4,bw+pad*2,th+pad*.8);
+  lines.forEach((l,i)=>{let x=(W-wid(l))/2;l.forEach(o=>{ctx.fillStyle=o.gi===wi?THEMES[c.theme][2]:(o.gi<wi?'#fff':'rgba(255,255,255,.6)');ctx.fillText(o.w,x,y0+i*lh+fs*.15);x+=o.ww+sp;});});
+  ctx.restore();
+}
+let srtText='';
+const tcode=t=>{const ms=Math.round(t*1000),p=(n,l=2)=>String(n).padStart(l,'0');return p(Math.floor(ms/3600000))+':'+p(Math.floor(ms%3600000/60000))+':'+p(Math.floor(ms%60000/1000))+','+p(ms%1000,3)};
+function buildSRT(tl){
+  let k=1,out='';
+  tl.forEach(it=>{
+    const w=it.text.replace(/\s+/g,' ').trim().split(' ');if(!w[0])return;
+    const chunks=[];for(let i=0;i<w.length;i+=6)chunks.push(w.slice(i,i+6));
+    const total=chunks.reduce((a,x)=>a+x.join(' ').length,0);let t=it.st;const vd=Math.max(.5,it.vd);
+    chunks.forEach(x=>{const d=vd*x.join(' ').length/total;out+=String(k++)+'\n'+tcode(t)+' --> '+tcode(t+d)+'\n'+x.join(' ')+'\n\n';t+=d;});
+  });
+  return out;
+}
+const vcv=$('#vcv');
+function setSize(){const [w,h]=$('#vsize').value.split('x').map(Number);vcv.width=w;vcv.height=h;return [w,h];}
+function still(){const c=cfg();if(!c.scenes.length){const [w,h]=setSize();const x=vcv.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,w,h);return;}const [w,h]=setSize();drawFrame(vcv.getContext('2d'),w,h,c,Math.min(c.D*.8,1.5));}
+['vscript','vsize','vanim','vtheme','vdur','vbrand','vcap'].forEach(id=>$('#'+id).addEventListener('input',still));
+still();
+function autoScript(t){
+  const out=[];
+  t.split(/\n+/).map(s=>s.trim()).filter(s=>s&&!/^#/.test(s)).forEach(p=>{
+    if(p.length<=140){out.push(p);return}
+    let cur='';(p.match(/[^.!?…]+[.!?…]*\s*/g)||[p]).forEach(s=>{if((cur+s).length>140&&cur){out.push(cur.trim());cur=s}else cur+=s});
+    if(cur.trim())out.push(cur.trim());
+  });
+  return out.slice(0,10).join('\n\n');
+}
+function loadVideo(txt){$('#vscript').value=autoScript(txt);still();$('#vstudio').scrollIntoView({behavior:'smooth',block:'start'});$('#vst').textContent='Đã nạp kịch bản. Chỉnh sửa nếu muốn rồi bấm “Quay video”.';}
+let vblob=null,vext='webm';
+const delay=ms=>new Promise(r=>setTimeout(r,ms));
+let AC=null;
+const MOODS={'Không nhạc':null,
+ 'Vui tươi':{bpm:112,prog:[[60,0],[67,0],[69,1],[65,0]],drum:1,lead:'triangle'},
+ 'Sôi động':{bpm:128,prog:[[57,1],[53,0],[60,0],[55,0]],drum:2,lead:'sawtooth'},
+ 'Cảm xúc':{bpm:76,prog:[[57,1],[53,0],[60,0],[55,0]],drum:0,lead:'sine'},
+ 'Thư giãn':{bpm:84,prog:[[60,0],[69,1],[65,0],[67,0]],drum:1,lead:'sine'}};
+Object.keys(MOODS).forEach(k=>$('#vmood').add(new Option(k)));$('#vmood').selectedIndex=1;
+const mtof=m=>440*Math.pow(2,(m-69)/12);
+function startMusic(ac,out,mood){
+  const m=MOODS[mood];if(!m)return()=>{};
+  const nb=ac.createBuffer(1,ac.sampleRate*.5,ac.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const tone=(f,t,d,type,g)=>{const o=ac.createOscillator(),e=ac.createGain();o.type=type;o.frequency.value=f;e.gain.setValueAtTime(0.0001,t);e.gain.linearRampToValueAtTime(g,t+.01);e.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(e);e.connect(out);o.start(t);o.stop(t+d+.05)};
+  const kick=t=>{const o=ac.createOscillator(),e=ac.createGain();o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(45,t+.12);e.gain.setValueAtTime(.9,t);e.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(e);e.connect(out);o.start(t);o.stop(t+.2)};
+  const hat=(t,g)=>{const x=ac.createBufferSource(),f=ac.createBiquadFilter(),e=ac.createGain();x.buffer=nb;f.type='highpass';f.frequency.value=7000;e.gain.setValueAtTime(g,t);e.gain.exponentialRampToValueAtTime(.001,t+.05);x.connect(f);f.connect(e);e.connect(out);x.start(t);x.stop(t+.06)};
+  const step=60/m.bpm/4;let next=ac.currentTime+.1,i=0;
+  const tick=()=>{while(next<ac.currentTime+.3){
+    const bar=Math.floor(i/16)%m.prog.length,st=i%16,r=m.prog[bar][0],ch=[0,m.prog[bar][1]?3:4,7,12];
+    if(st===0)[0,ch[1],7].forEach(x=>tone(mtof(r+x-12),next,step*15,'sine',.12));
+    if(st%8===0)tone(mtof(r-24),next,step*3,'sine',.35);
+    if(st%2===0)tone(mtof(r+12+ch[(st/2)%4]),next,step*1.8,m.lead,.09);
+    if(m.drum&&st%4===0&&(m.drum===2||st%8===0))kick(next);
+    if(m.drum&&st%4===2)hat(next,.12);
+    next+=step;i++;}};
+  const id=setInterval(tick,50);tick();return()=>clearInterval(id);
+}
+let VOICES=[];
+function loadVoices(){
+  if(!window.speechSynthesis)return;
+  VOICES=speechSynthesis.getVoices().slice().sort((a,b)=>(/^vi/i.test(b.lang)?1:0)-(/^vi/i.test(a.lang)?1:0));
+  const sel=$('#vvoice'),cur=sel.value;sel.textContent='';sel.add(new Option('Không đọc',''));
+  VOICES.forEach((v,i)=>sel.add(new Option(v.name+' ('+v.lang+')',String(i))));
+  const s2=$('#vvoice2'),c2=s2.value;s2.textContent='';s2.add(new Option('Dùng chung giọng 1',''));VOICES.forEach((v,i)=>s2.add(new Option(v.name+' ('+v.lang+')',String(i))));if(c2)s2.value=c2;
+  if(cur&&sel.querySelector('option[value="'+cur+'"]'))sel.value=cur;
+  else if(!sel.dataset.u){const vi=VOICES.findIndex(v=>/^vi/i.test(v.lang));if(vi>=0)sel.value=String(vi);}
+}
+$('#vvoice').addEventListener('change',()=>{$('#vvoice').dataset.u='1'});
+if(window.speechSynthesis){loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
+const STYLES={'Tự nhiên':[1,1],'Kể chuyện trầm ấm':[.8,.92],'Tươi sáng, năng động':[1.25,1.08],'Mạnh mẽ, dứt khoát':[.9,1.1],'Dịu dàng, thì thầm':[1.1,.85],'Trẻ con vui nhộn':[1.7,1.1]};
+Object.keys(STYLES).forEach(k=>{$('#vstyle').add(new Option(k));$('#vstyle2').add(new Option(k));});
+$('#vstyle2').selectedIndex=2;
+function pickVoice(i){
+  const mode=$('#vmode').value,v1=$('#vvoice').value,v2=$('#vvoice2').value;
+  const a=STYLES[$('#vstyle').value],b=STYLES[$('#vstyle2').value];
+  if(mode==='2'&&VOICES.length){const n=Math.min(6,VOICES.length);return [String(i%n),a[0],a[1]];}
+  if(mode==='1'&&i%2===1)return [v2||v1,b[0],b[1]];
+  return [v1,a[0],a[1]];
+}
+function speak(text,rate,vi,pitch,onb){return new Promise(res=>{
+  if(vi==null)vi=$('#vvoice').value;if(vi===''
+||!window.speechSynthesis||!VOICES[+vi]){res(0);return;}
+  const spoken=text.replace(/\s*\n+\s*/g,'. '),u=new SpeechSynthesisUtterance(spoken);u.voice=VOICES[+vi];u.lang=VOICES[+vi].lang;u.rate=rate;u.pitch=pitch||1;u.volume=Math.min(1,parseFloat($('#vvoivol').value)/100);
+  const t0=performance.now();let done=false,to=0;
+  const fin=()=>{if(!done){done=true;clearTimeout(to);res((performance.now()-t0)/1000)}};
+  to=setTimeout(()=>{speechSynthesis.cancel();fin()},Math.max(6000,text.length*250));
+  u.onend=fin;u.onerror=fin;if(onb)u.onboundary=e=>{if(!e.name||e.name==='word')onb((spoken.slice(0,e.charIndex).match(/\S+/g)||[]).length);};speechSynthesis.speak(u);});}
+$('#vprev').onclick=()=>{
+  if(!window.speechSynthesis||$('#vvoice').value===''){$('#vst').textContent='Hãy chọn một giọng đọc trước (nếu danh sách trống, trình duyệt chưa có giọng đọc).';return;}
+  speechSynthesis.cancel();
+  const sc=getScenes(),demo=[sc[0]||'Xin chào, đây là giọng đọc thử.',sc[1]||'Còn đây là giọng thứ hai.'],cnt=$('#vmode').value==='0'?1:2;
+  (async()=>{for(let i=0;i<cnt;i++){const pv=pickVoice(i);if(pv[0]==='')continue;await speak(demo[i],parseFloat($('#vrate').value)*pv[2],pv[0],pv[1]);}})();
+};
+$('#vrec').onclick=async()=>{
+  const c=cfg(),vs=$('#vst'),btn=$('#vrec');
+  if(!c.scenes.length){vs.textContent='Hãy nhập kịch bản trước.';return;}
+  if(!window.MediaRecorder||!vcv.captureStream){vs.textContent='Trình duyệt này không hỗ trợ quay video. Hãy dùng Chrome hoặc Edge bản mới.';return;}
+  btn.disabled=true;$('#vsave').disabled=true;$('#vsrt').disabled=true;if(prevGain)$('#vmprev').click();
+  const [w,h]=setSize(),ctx=vcv.getContext('2d');
+  let stopMusic=()=>{},tabStream=null,run=false,msrc=null,vsrc=null;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume();
+    const dest=AC.createMediaStreamDestination(),vF=parseFloat($('#vvolf').value)/100,vV=parseFloat($('#vvolv').value)/100,VV=parseFloat($('#vvoivol').value)/100;
+    const mg=AC.createGain();mg.gain.value=vF;mg.connect(AC.destination);
+    const vfs=[...$('#vvofile').files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+    const vf=vfs.length===1?vfs[0]:null,mf=$('#vmusfile').files[0];
+    const vbuf=vf?await AC.decodeAudioData(await vf.arrayBuffer()):null;
+    const mbuf=mf?await AC.decodeAudioData(await mf.arrayBuffer()):null;
+    let vbufs=null;
+    if(vfs.length>1){
+      if(vfs.length!==c.scenes.length)throw new Error('Số file giọng đọc ('+vfs.length+') phải bằng số cảnh ('+c.scenes.length+').');
+      vbufs=[];for(const f of vfs)vbufs.push(await AC.decodeAudioData(await f.arrayBuffer()));
+    }
+    const speakMode=!vbuf&&!vbufs&&$('#vvoice').value!=='';
+    let tabTrack=null;
+    if($('#vtab').checked&&speakMode){
+      try{tabStream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:true,preferCurrentTab:true});tabTrack=tabStream.getAudioTracks()[0]||null;
+        if(!tabTrack)vs.textContent='Không nhận được âm thanh từ tab: nhớ bật “Chia sẻ âm thanh”. Video sẽ chỉ có nhạc nền.';}
+      catch(e){vs.textContent='Không bật được ghi âm thanh tab. Video sẽ chỉ có nhạc nền.';}
+    }
+    if(!tabTrack)mg.connect(dest);
+    const mood=$('#vmood').value,hasMusic=!!mbuf||!!MOODS[mood];
+    const stream=vcv.captureStream(30);
+    const track=tabTrack||((hasMusic||vbuf||vbufs)?dest.stream.getAudioTracks()[0]:null);
+    if(track)stream.addTrack(track);
+    const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'';
+    const rec=new MediaRecorder(stream,mime?{mimeType:mime,videoBitsPerSecond:5000000}:{});
+    const chunks=[];rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+    const done=new Promise(r=>rec.onstop=r);
+    const n=c.scenes.length;let durs=c.scenes.map(()=>c.D);
+    if(vbufs)durs=vbufs.map(b=>b.duration+.5);
+    if(vbuf){const L=c.scenes.map(x=>x.length+8),sl=L.reduce((a,b)=>a+b,0),tot=Math.max(vbuf.duration+.6,n*1.5);durs=L.map(l=>Math.max(1.5,tot*l/sl));}
+    const live={idx:0,u:0,d:durs[0],vs:0,vd:0,wi:null},tl=[];c.live=live;let sceneStart=performance.now();
+    drawFrame(ctx,w,h,c,0);rec.start(250);
+    if(mbuf){msrc=AC.createBufferSource();msrc.buffer=mbuf;msrc.loop=true;msrc.connect(mg);msrc.start();}
+    else stopMusic=startMusic(AC,mg,mood);
+    if(vbuf){vsrc=AC.createBufferSource();vsrc.buffer=vbuf;const vg=AC.createGain();vg.gain.value=VV;vsrc.connect(vg);vg.connect(AC.destination);vg.connect(dest);vsrc.start();mg.gain.setTargetAtTime(vV,AC.currentTime,.1);mg.gain.setTargetAtTime(vF,AC.currentTime+vbuf.duration,.3);}
+    const t0=performance.now();run=true;
+    const loop=()=>{if(!run)return;live.u=(performance.now()-sceneStart)/1000;drawFrame(ctx,w,h,c,(performance.now()-t0)/1000);requestAnimationFrame(loop);};
+    requestAnimationFrame(loop);
+    const rate=parseFloat($('#vrate').value);
+    for(let i=0;i<n;i++){
+      if(tl.length)tl[tl.length-1].vd=live.vd;tl.push({st:(performance.now()-t0)/1000,text:c.scenes[i],vd:0});live.idx=i;sceneStart=performance.now();live.u=0;live.wi=null;live.vs=0;live.vd=durs[i]*.85;
+      vs.textContent='Đang quay cảnh '+(i+1)+'/'+n+'… (giữ tab này ở phía trước)';
+      if(speakMode){
+        live.d=Math.max(durs[i],c.scenes[i].length/(11*rate)+.6);
+        mg.gain.setTargetAtTime(vV,AC.currentTime,.1);
+        live.vd=c.scenes[i].length/(11*rate);const nW=c.scenes[i].split(/\s+/).length;const pv=pickVoice(i);const sp=await speak(c.scenes[i],rate*pv[2],pv[0],pv[1],k=>{live.wi=Math.min(nW-1,k);});live.vd=sp||live.vd;live.wi=null;
+        mg.gain.setTargetAtTime(vF,AC.currentTime,.25);
+        if(sp+.4>live.d)live.d=sp+.4;
+        await delay(Math.max(0,(live.d-(performance.now()-sceneStart)/1000)*1000));
+      }else{live.d=durs[i];if(vbufs){const x=AC.createBufferSource();x.buffer=vbufs[i];live.vd=vbufs[i].duration;const xg=AC.createGain();xg.gain.value=VV;x.connect(xg);xg.connect(AC.destination);xg.connect(dest);x.start();mg.gain.setTargetAtTime(vV,AC.currentTime,.1);mg.gain.setTargetAtTime(vF,AC.currentTime+vbufs[i].duration,.25);}await delay(durs[i]*1000);}
+    }
+    if(tl.length)tl[tl.length-1].vd=live.vd;srtText=buildSRT(tl);run=false;stopMusic();if(msrc)try{msrc.stop()}catch(e){}if(vsrc)try{vsrc.stop()}catch(e){}
+    mg.gain.setTargetAtTime(0,AC.currentTime,.05);
+    await delay(150);rec.stop();await done;
+    const vext2=mime.startsWith('video/mp4')?'mp4':'webm';vext=vext2;
+    vblob=new Blob(chunks,{type:'video/'+vext2});
+    const v=$('#vout');try{v.src=URL.createObjectURL(vblob);v.style.display='block';}catch(e){}
+    vs.textContent='Xong! Video '+Math.round(vblob.size/1024)+' KB (.'+vext2+')'+(track?(tabTrack?', có nhạc và âm thanh ghi từ tab':', có nhạc nền'+((vbuf||vbufs)?' và giọng đọc từ file của bạn':'')):', không có âm thanh')+(speakMode&&!tabTrack?'. Giọng đọc máy chỉ phát ra loa lúc quay, chưa nằm trong file: hãy bật ghi âm thanh tab hoặc dùng file giọng đọc có sẵn.':'')+(vext2==='webm'?' Facebook ưa mp4, nếu cần hãy chuyển đổi trước khi đăng.':'');
+    $('#vsave').disabled=false;$('#vsrt').disabled=false;
+  }catch(e){
+    run=false;stopMusic();vs.textContent='Không quay được: '+((e&&(e.message||e.name))||'lỗi không xác định');
+  }finally{
+    if(window.speechSynthesis)speechSynthesis.cancel();
+    if(tabStream)tabStream.getTracks().forEach(t=>t.stop());
+    btn.disabled=false;
+  }
+};
+function cleanTTS(t){return t.replace(/https?:\/\/\S+/g,'').replace(/#[\p{L}\p{N}_]+/gu,'').replace(/[\p{Extended_Pictographic}\uFE0F\u200d]/gu,'').replace(/[*_`~>]+/g,'').replace(/[ \t]+/g,' ').trim();}
+$('#ttsprep').onclick=()=>{
+  const sc=getScenes().map(cleanTTS);
+  if(!sc.length){$('#vst').textContent='Hãy nhập kịch bản trước.';return;}
+  $('#ttstext').value=sc.join('\n\n');
+  const box=$('#ttsscenes');box.textContent='';
+  sc.forEach((x,i)=>{const b=el('button','sm','Sao chép cảnh '+(i+1));b.onclick=()=>copyText(x,b);box.append(b);});
+  $('#vst').textContent='Đã chuẩn bị '+sc.length+' cảnh ('+sc.join('').length+' ký tự). Dán vào công cụ đọc giọng, tải file về rồi chọn ở ô “File giọng đọc đã tạo”.';
+};
+$('#ttscopy').onclick=function(){copyText($('#ttstext').value,this);};
+$('#ttsdl').onclick=()=>{if($('#ttstext').value)saveFile('kich-ban-doc-'+Date.now()+'.txt',$('#ttstext').value);};
+let prevGain=null,prevStop=null,prevSrc=null;
+['vvolf','vvolv','vvoivol'].forEach(id=>{
+  const inp=$('#'+id),out=$('#'+id+'o');
+  const f=()=>{out.textContent=inp.value+'%';if(prevGain&&id==='vvolf')prevGain.gain.setTargetAtTime(inp.value/100,AC.currentTime,.05);};
+  inp.addEventListener('input',f);f();
+});
+$('#vmprev').onclick=async()=>{
+  const b=$('#vmprev');
+  if(prevGain){
+    if(prevStop)prevStop();if(prevSrc)try{prevSrc.stop()}catch(e){}
+    prevGain.gain.setTargetAtTime(0,AC.currentTime,.05);prevGain=null;prevStop=null;prevSrc=null;b.textContent='▶ Nghe thử nhạc';return;
+  }
+  const mf=$('#vmusfile').files[0],mood=$('#vmood').value;
+  if(!mf&&!MOODS[mood]){$('#vst').textContent='Hãy chọn một phong cách nhạc nền hoặc tải nhạc của bạn.';return;}
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();await AC.resume();
+    const g=AC.createGain();g.gain.value=$('#vvolf').value/100;g.connect(AC.destination);prevGain=g;
+    if(mf){prevSrc=AC.createBufferSource();prevSrc.buffer=await AC.decodeAudioData(await mf.arrayBuffer());prevSrc.loop=true;prevSrc.connect(g);prevSrc.start();}
+    else prevStop=startMusic(AC,g,mood);
+    b.textContent='⏹ Dừng nghe thử';
+  }catch(e){prevGain=null;$('#vst').textContent='Không phát được nhạc thử: '+((e&&e.message)||'lỗi');}
+};
+$('#vsrt').onclick=()=>{if(srtText)saveFile('phu-de-'+Date.now()+'.srt',srtText);};
+$('#vsave').onclick=()=>{if(vblob)saveFile('video-chu-chay-'+Date.now()+'.'+vext,vblob);};
+const LSx=window.__CR_LS;
+$('#aiprov').value=LSx.get('cr_prov','gemini');$('#aikey').value=LSx.get('cr_key','');$('#aimodel').value=LSx.get('cr_model','');
+if(LSx.get('cr_key',''))$('#aiset').open=false;
+$('#aiprov').addEventListener('change',()=>{$('#aimodel').placeholder=$('#aiprov').value==='gemini'?'gemini-flash-latest':'claude-sonnet-5-5';});
+$('#aiprov').dispatchEvent(new Event('change'));
+$('#aisave').onclick=()=>{LSx.set('cr_prov',$('#aiprov').value);LSx.set('cr_key',$('#aikey').value.trim());LSx.set('cr_model',$('#aimodel').value.trim());$('#aimsg').textContent='Đã lưu trên trình duyệt này.';};
+</script>
+</body>
+</html>
